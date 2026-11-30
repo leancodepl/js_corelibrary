@@ -54,7 +54,8 @@ function normalizeCategories(raw: unknown): string[] {
 }
 
 function readDocumentCookie(): string {
-  // CookieScript stores the decision in a document cookie. `cookieStore` is missing in Firefox and Safari.
+  // CookieScript stores the decision in a document cookie; read it synchronously via `document.cookie`,
+  // which works everywhere (unlike `cookieStore`).
   return document.cookie
 }
 
@@ -141,7 +142,8 @@ export function onAnalyticsConsentChange(
     globalThis.addEventListener(eventName, handleDecision)
   }
 
-  // `cookieStore` is typed as always present but is missing in Firefox and Safari.
+  // `cookieStore` is typed as always present, but it's only available in secure contexts
+  // and in newer browsers (Safari 18.4+, Firefox 140+), so treat it as optional.
   const cookieStore = globalThis.cookieStore as CookieStore | undefined
   const handleCookieChange = (event: CookieChangeEvent) => {
     const touched = [...event.changed, ...event.deleted]
