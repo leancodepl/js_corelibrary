@@ -1,4 +1,10 @@
-import { z } from "zod"
+import {
+  consentCookieName,
+  CookieScriptState,
+  cookieScriptStateSchema,
+  decisionEvents,
+  loadedEvent,
+} from "./cookieScript.js"
 
 /**
  * CookieScript category mapped to Google `analytics_storage`.
@@ -15,33 +21,6 @@ export type AnalyticsConsent = "denied" | "granted" | "pending"
  * `"user"` means the visitor just chose in the banner.
  */
 export type ConsentSource = "restore" | "user"
-
-const consentCookieName = "CookieScriptConsent"
-
-/** Fired by CookieScript once its bundle has initialised on the page. */
-const loadedEvent = "CookieScriptLoaded"
-
-/** Fired by CookieScript when the visitor interacts with the banner. */
-const decisionEvents = ["CookieScriptAccept", "CookieScriptAcceptAll", "CookieScriptReject"] as const
-
-const cookieScriptStateSchema = z.object({
-  /** Undefined until the visitor has made a choice. */
-  action: z.enum(["accept", "reject"]).optional(),
-  /** Array from `currentState()`, JSON-encoded string in the cookie. */
-  categories: z.union([z.string(), z.array(z.string())]).optional(),
-})
-
-type CookieScriptState = z.infer<typeof cookieScriptStateSchema>
-
-interface CookieScriptInstance {
-  currentState(): CookieScriptState
-}
-
-declare global {
-  interface Window {
-    CookieScript?: { instance?: CookieScriptInstance }
-  }
-}
 
 function normalizeCategories(raw: unknown): string[] {
   if (Array.isArray(raw)) {

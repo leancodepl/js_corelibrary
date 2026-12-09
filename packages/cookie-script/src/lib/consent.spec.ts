@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { getAnalyticsConsent, onAnalyticsConsentChange } from "./consent.js"
-
-const consentCookieName = "CookieScriptConsent"
+import { consentCookieName } from "./cookieScript.js"
 
 function writeDocumentCookie(value: string) {
   // CookieScript's decision is a document cookie. The tests set that cookie directly.
