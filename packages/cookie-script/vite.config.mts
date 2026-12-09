@@ -21,7 +21,7 @@ export default defineConfig(() => ({
       fileName: "index",
     },
     rollupOptions: {
-      external: [],
+      external: ["zod"],
     },
   },
   test: {

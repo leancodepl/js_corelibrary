@@ -79,6 +79,12 @@ describe("getAnalyticsConsent", () => {
     expect(getAnalyticsConsent()).toBe("pending")
   })
 
+  it("returns pending when the cookie does not match the CookieScript shape", () => {
+    setConsentCookie({ action: "accept", categories: 42 })
+
+    expect(getAnalyticsConsent()).toBe("pending")
+  })
+
   it("prefers the live banner state over the cookie", () => {
     setConsentCookie({ action: "reject", categories: [] })
     setLiveState({ action: "accept", categories: ["performance"] })

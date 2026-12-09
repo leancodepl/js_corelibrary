@@ -1,3 +1,5 @@
+import { z } from "zod"
+
 /**
  * CookieScript category mapped to Google `analytics_storage`.
  *
@@ -22,12 +24,14 @@ const loadedEvent = "CookieScriptLoaded"
 /** Fired by CookieScript when the visitor interacts with the banner. */
 const decisionEvents = ["CookieScriptAccept", "CookieScriptAcceptAll", "CookieScriptReject"] as const
 
-interface CookieScriptState {
+const cookieScriptStateSchema = z.object({
   /** Undefined until the visitor has made a choice. */
-  action?: "accept" | "reject"
+  action: z.enum(["accept", "reject"]).optional(),
   /** Array from `currentState()`, JSON-encoded string in the cookie. */
-  categories?: string | string[]
-}
+  categories: z.union([z.string(), z.array(z.string())]).optional(),
+})
+
+type CookieScriptState = z.infer<typeof cookieScriptStateSchema>
 
 interface CookieScriptInstance {
   currentState(): CookieScriptState
@@ -72,7 +76,8 @@ function readConsentCookie(): CookieScriptState | null {
   }
   try {
     const parsed: unknown = JSON.parse(decodeURIComponent(entry.slice(prefix.length)))
-    return parsed && typeof parsed === "object" ? (parsed as CookieScriptState) : null
+    const result = cookieScriptStateSchema.safeParse(parsed)
+    return result.success ? result.data : null
   } catch {
     return null
   }
