@@ -17,9 +17,9 @@ yarn add @leancodepl/cookie-script
 
 CookieScript category mapped to Google `analytics_storage`. Value is `"performance"`.
 
-Default category for `getAnalyticsConsent` and `onAnalyticsConsentChange`.
+Default category for `getConsent` and `onConsentChange`.
 
-### `getAnalyticsConsent(category)`
+### `getConsent(category)`
 
 Reads whether the visitor has granted a CookieScript category.
 
@@ -30,9 +30,9 @@ otherwise. Prefers the live banner state and falls back to the `CookieScriptCons
   - `category: string` – CookieScript category to check. Defaults to `"performance"`, which CookieScript maps to
     `analytics_storage`
 - **Returns**
-  - `AnalyticsConsent` – `"granted"`, `"denied"`, or `"pending"`
+  - `Consent` – `"granted"`, `"denied"`, or `"pending"`
 
-### `onAnalyticsConsentChange(callback, category)`
+### `onConsentChange(callback, category)`
 
 Subscribes to CookieScript consent changes and reports the current decision.
 
@@ -41,8 +41,8 @@ changes to the consent cookie, because Firefox and Safari can miss the banner ev
 Returns an unsubscribe function, or a no-op when `window` is unavailable.
 
 - **Parameters**
-  - `callback: (consent: AnalyticsConsent, source: ConsentSource) => void` – Receives the current decision and whether
-    it was restored or just chosen. `ConsentSource` is `"user"` or `"restore"`
+  - `callback: (consent: Consent, source: ConsentSource) => void` – Receives the current decision and whether it was
+    restored or just chosen. `ConsentSource` is `"user"` or `"restore"`
   - `category: string` – CookieScript category to check. Defaults to `"performance"`
 - **Returns**
   - `() => void` – Function that removes the listeners
@@ -52,17 +52,17 @@ Returns an unsubscribe function, or a no-op when `window` is unavailable.
 ### Read the current analytics decision
 
 ```typescript
-import { getAnalyticsConsent } from "@leancodepl/cookie-script"
+import { getConsent } from "@leancodepl/cookie-script"
 
-const consent = getAnalyticsConsent()
+const consent = getConsent()
 ```
 
 ### React when the visitor chooses
 
 ```typescript
-import { onAnalyticsConsentChange } from "@leancodepl/cookie-script"
+import { onConsentChange } from "@leancodepl/cookie-script"
 
-const unsubscribe = onAnalyticsConsentChange((consent, source) => {
+const unsubscribe = onConsentChange((consent, source) => {
   console.log(consent, source)
 })
 ```
@@ -70,7 +70,7 @@ const unsubscribe = onAnalyticsConsentChange((consent, source) => {
 ### Check a category other than analytics
 
 ```typescript
-import { getAnalyticsConsent } from "@leancodepl/cookie-script"
+import { getConsent } from "@leancodepl/cookie-script"
 
-const marketing = getAnalyticsConsent("marketing")
+const marketing = getConsent("marketing")
 ```

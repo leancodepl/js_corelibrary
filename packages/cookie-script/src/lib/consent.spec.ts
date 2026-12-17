@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { getAnalyticsConsent, onAnalyticsConsentChange } from "./consent.js"
+import { getConsent, onConsentChange } from "./consent.js"
 import { consentCookieName } from "./cookieScript.js"
 
 function writeDocumentCookie(value: string) {
@@ -30,81 +30,81 @@ afterEach(() => {
   Reflect.deleteProperty(globalThis, "cookieStore")
 })
 
-describe("getAnalyticsConsent", () => {
+describe("getConsent", () => {
   it("returns pending when the visitor has not chosen", () => {
-    expect(getAnalyticsConsent()).toBe("pending")
+    expect(getConsent()).toBe("pending")
   })
 
   it("returns pending when the cookie has no action", () => {
     setConsentCookie({ categories: ["performance"] })
 
-    expect(getAnalyticsConsent()).toBe("pending")
+    expect(getConsent()).toBe("pending")
   })
 
   it("returns granted when the accepted categories include the default analytics category", () => {
     setConsentCookie({ action: "accept", categories: ["strict", "performance"] })
 
-    expect(getAnalyticsConsent()).toBe("granted")
+    expect(getConsent()).toBe("granted")
   })
 
   it("returns denied when the visitor accepted other categories only", () => {
     setConsentCookie({ action: "accept", categories: ["marketing"] })
 
-    expect(getAnalyticsConsent()).toBe("denied")
-    expect(getAnalyticsConsent("marketing")).toBe("granted")
+    expect(getConsent()).toBe("denied")
+    expect(getConsent("marketing")).toBe("granted")
   })
 
   it("returns denied when the visitor rejected", () => {
     setConsentCookie({ action: "reject", categories: ["performance"] })
 
-    expect(getAnalyticsConsent()).toBe("denied")
+    expect(getConsent()).toBe("denied")
   })
 
   it("parses categories stored as a JSON string", () => {
     setConsentCookie({ action: "accept", categories: JSON.stringify(["performance"]) })
 
-    expect(getAnalyticsConsent()).toBe("granted")
+    expect(getConsent()).toBe("granted")
   })
 
   it("returns pending when the cookie is not valid JSON", () => {
     writeDocumentCookie(`${consentCookieName}=${encodeURIComponent("{")}`)
 
-    expect(getAnalyticsConsent()).toBe("pending")
+    expect(getConsent()).toBe("pending")
   })
 
   it("returns pending when the cookie JSON is not an object", () => {
     writeDocumentCookie(`${consentCookieName}=${encodeURIComponent("null")}`)
 
-    expect(getAnalyticsConsent()).toBe("pending")
+    expect(getConsent()).toBe("pending")
   })
 
   it("returns pending when the cookie does not match the CookieScript shape", () => {
     setConsentCookie({ action: "accept", categories: 42 })
 
-    expect(getAnalyticsConsent()).toBe("pending")
+    expect(getConsent()).toBe("pending")
   })
 
   it("prefers the live banner state over the cookie", () => {
     setConsentCookie({ action: "reject", categories: [] })
     setLiveState({ action: "accept", categories: ["performance"] })
 
-    expect(getAnalyticsConsent()).toBe("granted")
+    expect(getConsent()).toBe("granted")
   })
 
   it("falls back to the cookie when the banner has not loaded", () => {
     setConsentCookie({ action: "accept", categories: ["performance"] })
     globalThis.window.CookieScript = {}
 
-    expect(getAnalyticsConsent()).toBe("granted")
+    expect(getConsent()).toBe("granted")
   })
 })
 
-describe("onAnalyticsConsentChange", () => {
+describe("onConsentChange", () => {
   it("reports a restored decision when the banner loads and a user decision on accept or reject", () => {
     setLiveState({ action: "accept", categories: ["performance"] })
     const callback = vi.fn()
 
-    onAnalyticsConsentChange(callback)
+    onConsentChange(callback)
     globalThis.dispatchEvent(new Event("CookieScriptLoaded"))
     globalThis.dispatchEvent(new Event("CookieScriptAccept"))
     globalThis.dispatchEvent(new Event("CookieScriptAcceptAll"))
@@ -118,7 +118,7 @@ describe("onAnalyticsConsentChange", () => {
 
   it("re-reads consent on each event", () => {
     const callback = vi.fn()
-    onAnalyticsConsentChange(callback)
+    onConsentChange(callback)
 
     globalThis.dispatchEvent(new Event("CookieScriptAccept"))
     setLiveState({ action: "accept", categories: ["performance"] })
@@ -132,7 +132,7 @@ describe("onAnalyticsConsentChange", () => {
     setLiveState({ action: "accept", categories: ["marketing"] })
     const callback = vi.fn()
 
-    onAnalyticsConsentChange(callback, "marketing")
+    onConsentChange(callback, "marketing")
     globalThis.dispatchEvent(new Event("CookieScriptAccept"))
 
     expect(callback).toHaveBeenCalledWith("granted", "user")
@@ -140,7 +140,7 @@ describe("onAnalyticsConsentChange", () => {
 
   it("stops calling back after unsubscribe", () => {
     const callback = vi.fn()
-    const unsubscribe = onAnalyticsConsentChange(callback)
+    const unsubscribe = onConsentChange(callback)
 
     unsubscribe()
     globalThis.dispatchEvent(new Event("CookieScriptLoaded"))
@@ -164,7 +164,7 @@ describe("onAnalyticsConsentChange", () => {
       },
     })
     const callback = vi.fn()
-    const unsubscribe = onAnalyticsConsentChange(callback)
+    const unsubscribe = onConsentChange(callback)
 
     const emit = (name: string) => {
       const event = { changed: [{ name }], deleted: [] } as unknown as CookieChangeEvent
@@ -190,7 +190,7 @@ describe("onAnalyticsConsentChange", () => {
     Object.defineProperty(globalThis, "cookieStore", { configurable: true, value: undefined })
     const callback = vi.fn()
 
-    expect(() => onAnalyticsConsentChange(callback)).not.toThrow()
+    expect(() => onConsentChange(callback)).not.toThrow()
 
     globalThis.dispatchEvent(new Event("CookieScriptReject"))
     expect(callback).toHaveBeenCalledWith("pending", "user")

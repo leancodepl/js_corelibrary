@@ -9,12 +9,12 @@ import {
 /**
  * CookieScript category mapped to Google `analytics_storage`.
  *
- * Default category for `getAnalyticsConsent` and `onAnalyticsConsentChange`.
+ * Default category for `getConsent` and `onConsentChange`.
  */
 export const cookieScriptAnalyticsCategory = "performance"
 
 /** Consent decision for one CookieScript category. */
-export type AnalyticsConsent = "denied" | "granted" | "pending"
+export type Consent = "denied" | "granted" | "pending"
 
 /**
  * `"restore"` means a stored choice is being applied on load.
@@ -81,10 +81,10 @@ function readConsentState(): CookieScriptState | null {
  * @returns `"granted"`, `"denied"`, or `"pending"`
  * @example
  * ```typescript
- * const consent = getAnalyticsConsent();
+ * const consent = getConsent();
  * ```
  */
-export function getAnalyticsConsent(category: string = cookieScriptAnalyticsCategory): AnalyticsConsent {
+export function getConsent(category: string = cookieScriptAnalyticsCategory): Consent {
   const state = readConsentState()
   if (!state?.action) {
     return "pending"
@@ -105,21 +105,21 @@ export function getAnalyticsConsent(category: string = cookieScriptAnalyticsCate
  * @returns Function that removes the listeners
  * @example
  * ```typescript
- * const unsubscribe = onAnalyticsConsentChange((consent, source) => {
+ * const unsubscribe = onConsentChange((consent, source) => {
  *   console.log(consent, source);
  * });
  * ```
  */
-export function onAnalyticsConsentChange(
-  callback: (consent: AnalyticsConsent, source: ConsentSource) => void,
+export function onConsentChange(
+  callback: (consent: Consent, source: ConsentSource) => void,
   category: string = cookieScriptAnalyticsCategory,
 ): () => void {
   if (typeof globalThis.window === "undefined") {
     return () => {}
   }
 
-  const handleLoaded = () => callback(getAnalyticsConsent(category), "restore")
-  const handleDecision = () => callback(getAnalyticsConsent(category), "user")
+  const handleLoaded = () => callback(getConsent(category), "restore")
+  const handleDecision = () => callback(getConsent(category), "user")
 
   globalThis.addEventListener(loadedEvent, handleLoaded)
   for (const eventName of decisionEvents) {
